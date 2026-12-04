@@ -10,7 +10,7 @@
 import { DesktopSidebar } from "@/components/DesktopSidebar";
 import { DesktopTopBar } from "@/components/DesktopTopBar";
 import { usePushNotifications } from "@/lib/hooks/usePushNotifications";
-import { useIsDesktopWeb } from "@/lib/layout";
+import { useMobileLayout } from "@/lib/layout";
 import { colors } from "@/lib/theme";
 import { Ionicons } from "@expo/vector-icons";
 import { Slot, Tabs } from "expo-router";
@@ -24,7 +24,7 @@ export default function TabLayout() {
   const insets = useSafeAreaInsets();
   // Tabs only mount when signed in, so this registers the device for the right user.
   usePushNotifications();
-  const isDesktop = useIsDesktopWeb();
+  const { isDesktop, isTablet } = useMobileLayout();
   const bottomInset = Platform.OS === "ios" ? insets.bottom : Math.max(insets.bottom, 8);
 
   if (isDesktop) {
@@ -54,15 +54,16 @@ export default function TabLayout() {
           paddingTop: 7,
           paddingBottom: bottomInset,
           // Fixed height omitted the home-indicator area on iPhone — labels were clipped.
-          height: TAB_BAR_CONTENT_HEIGHT + bottomInset,
+          height: TAB_BAR_CONTENT_HEIGHT + bottomInset + (isTablet ? 8 : 0),
         },
         tabBarItemStyle: {
           minWidth: 0,
           paddingHorizontal: 0,
         },
+        tabBarLabelPosition: isTablet ? "below-icon" : undefined,
         tabBarLabelStyle: {
-          fontSize: 10,
-          lineHeight: 13,
+          fontSize: isTablet ? 12 : 10,
+          lineHeight: isTablet ? 16 : 13,
           fontFamily: "Nunito_600SemiBold",
         },
         tabBarIconStyle: { marginBottom: 1 },
