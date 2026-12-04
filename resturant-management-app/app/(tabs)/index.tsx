@@ -69,7 +69,8 @@ function getGreeting() {
 }
 
 export default function HomeScreen() {
-  const { horizontal, scrollBottomPad, desktopFrameStyle, isDesktop } = useMobileLayout()
+  const { horizontal, scrollBottomPad, desktopFrameStyle, isDesktop, isTablet } = useMobileLayout()
+  const useColumns = isDesktop || isTablet
   // Home's desktop layout needs a wider, row-flex frame (main column + right rail) than the
   // shared single-column content frame other screens use.
   const homeFrameStyle = isDesktop
@@ -203,11 +204,11 @@ export default function HomeScreen() {
   const quickActions = (
     <View style={styles.quickActionsSection}>
       <Text style={styles.sectionTitle}>Quick actions</Text>
-      <View style={[styles.quickActionsGrid, isDesktop && styles.quickActionsGridDesktop]}>
+      <View style={[styles.quickActionsGrid, useColumns && styles.quickActionsGridDesktop]}>
         <AnimatedPressable
           accessibilityRole="button"
           onPress={() => router.push("/(tabs)/inventory-log")}
-          style={[styles.quickActionCard, isDesktop && styles.quickActionCardDesktop]}
+          style={[styles.quickActionCard, useColumns && styles.quickActionCardDesktop]}
           scaleTo={0.97}
         >
           <View style={styles.quickActionIconWrap}>
@@ -218,7 +219,7 @@ export default function HomeScreen() {
         <AnimatedPressable
           accessibilityRole="button"
           onPress={() => router.push("/(tabs)/management-log")}
-          style={[styles.quickActionCard, isDesktop && styles.quickActionCardDesktop]}
+          style={[styles.quickActionCard, useColumns && styles.quickActionCardDesktop]}
           scaleTo={0.97}
         >
           <View style={styles.quickActionIconWrap}>
@@ -229,7 +230,7 @@ export default function HomeScreen() {
         <AnimatedPressable
           accessibilityRole="button"
           onPress={() => router.push("/(tabs)/finance")}
-          style={[styles.quickActionCard, isDesktop && styles.quickActionCardDesktop]}
+          style={[styles.quickActionCard, useColumns && styles.quickActionCardDesktop]}
           scaleTo={0.97}
         >
           <View style={styles.quickActionIconWrap}>
@@ -240,7 +241,7 @@ export default function HomeScreen() {
         <AnimatedPressable
           accessibilityRole="button"
           onPress={() => setChatVisible(true)}
-          style={[styles.quickActionCard, isDesktop && styles.quickActionCardDesktop]}
+          style={[styles.quickActionCard, useColumns && styles.quickActionCardDesktop]}
           scaleTo={0.97}
         >
           <View style={[styles.quickActionIconWrap, styles.misoIconWrap]}>
@@ -421,6 +422,7 @@ export default function HomeScreen() {
           contentInsetAdjustmentBehavior="automatic"
           contentContainerStyle={[
             styles.scrollContent,
+            isTablet && styles.tabletContent,
             { paddingHorizontal: horizontal, paddingBottom: scrollBottomPad },
           ]}
           showsVerticalScrollIndicator={false}
@@ -466,12 +468,12 @@ export default function HomeScreen() {
             </View>
           </View>
 
-          <View style={styles.shiftCard}>
+          <View style={[styles.shiftCard, isTablet && styles.tabletShiftCard]}>
             <View style={styles.shiftCopy}>
               <Text style={styles.shiftCardLabel}>Today&apos;s shift</Text>
               {todaysShift ? (
                 <>
-                  <Text style={styles.shiftCardTime}>
+                  <Text style={[styles.shiftCardTime, isTablet && styles.tabletShiftTime]}>
                     {formatShiftTime(todaysShift.starts_at)} – {formatShiftTime(todaysShift.ends_at)}
                   </Text>
                   <View style={styles.shiftCardRoleBadge}>
@@ -489,7 +491,7 @@ export default function HomeScreen() {
             </View>
             <Image
               source={mascotImages.shiftReady}
-              style={styles.shiftMascot}
+              style={[styles.shiftMascot, isTablet && styles.tabletShiftMascot]}
               contentFit="contain"
               accessibilityLabel="Miso the chef mascot, ready for the shift"
             />
@@ -498,8 +500,8 @@ export default function HomeScreen() {
           {attentionBanner}
           {quickActions}
 
-          {isDesktop ? (
-            <View style={styles.desktopSplit}>
+          {useColumns ? (
+            <View style={[styles.desktopSplit, isTablet && styles.tabletSplit]}>
               <View style={styles.desktopMainCol}>{priorityTasksSection}</View>
               <View style={styles.desktopMainCol}>{recentActivitySection}</View>
             </View>
@@ -610,6 +612,10 @@ const styles = StyleSheet.create({
     paddingTop: 14,
     gap: 18,
   },
+  tabletContent: {
+    paddingTop: 26,
+    gap: 22,
+  },
   centered: {
     justifyContent: "center",
     alignItems: "center",
@@ -683,6 +689,22 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     borderRadius: radii.xl,
     padding: 20,
+  },
+  tabletShiftCard: {
+    minHeight: 212,
+    paddingHorizontal: 30,
+    paddingVertical: 28,
+    justifyContent: "center",
+  },
+  tabletShiftTime: {
+    fontSize: 32,
+    lineHeight: 39,
+  },
+  tabletShiftMascot: {
+    width: 240,
+    height: 254,
+    right: 14,
+    bottom: -42,
   },
   shiftCopy: {
     width: "72%",
@@ -840,6 +862,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 20,
   },
+  tabletSplit: { gap: 24, alignItems: "flex-start" },
   desktopMainCol: {
     flex: 1,
     minWidth: 0,
